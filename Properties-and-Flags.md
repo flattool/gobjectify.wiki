@@ -83,7 +83,7 @@ The default value is `0` if `0` fits within your range, else it's the specified 
 content: Property.gobject(Gtk.Widget)
 content: Property.gobject(Gtk.Widget, { flags: "readonly" })
 ```
-Backed by `GObject.ParamSpec.object`, and defaults to `null`, which *cannot* be changed. The value is *always* nullable.\
+Backed by `GObject.ParamSpec.object`, and defaults to `null`, which *cannot* be changed. The value is *always* nullable.
 
 ### GObject Enums
 ```ts
@@ -97,7 +97,7 @@ Backed by `GObject.ParamSpec.enum`. Unlike other properties, `genum` properties 
 data: Property.jsobject()
 data: Property.jsobject().as<string[]>()
 ```
-Backed by `GObject.ParamSpec.jsobject`, and defaults to `null` which *cannot* be changed. The values is *always* nullable.
+Backed by `GObject.ParamSpec.jsobject`, and defaults to `null` which *cannot* be changed. The value is *always* nullable.
 
 ## Flags
 Every property type accepts a `flags` option that controls its mutability. Under the hood these map to `GObject.ParamFlags`, but GObjectify gives them TypeScript-native names and behavior.
@@ -171,7 +171,7 @@ status: Property.string({ default: "active" }).as<"active" | "inactive" | "pendi
 // Narrow a gobject property to a specific kind of widget
 child: Property.gobject(Gtk.Widget).as<Gtk.Image | Gtk.Picture>(),
 
-// Narrow a jsobject property to a specific class
+// Narrow a jsobject property to a specific object type
 data: Property.jsobject().as<string[]>()
 ```
 These narrowed types are enforced in the TypeScript type system, but are not enforced at runtime, so be mindful, especially when using UI files.
