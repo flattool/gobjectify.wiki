@@ -9,7 +9,7 @@ These pages assume that you have read the aforementioned README, and also are so
 - [Properties and Flags](Properties-and-Flags)
 - Initialization Order
 - [Template Children](Template-Children)
-- Simple Actions
+- [Simple Actions](Simple-Actions)
 - Signals
 - Utilities and Decorators
 - Migrating from plain GNOME JS
