@@ -5,7 +5,7 @@ These pages cover the concepts and patterns behind GObjectify's API in depth. If
 These pages assume that you have read the aforementioned README, and also are somewhat knowledgeable of [GObject](https://docs.gtk.org/gobject/) and [GNOME JS](https://gjs.guide/).
 
 ## Pages
-- [The `from` and `@GClass` Pattern](../The-from-and-GClass-Pattern)
+- [The `from` and `@GClass` Pattern](The-from-and-GClass-Pattern)
 - Properties and Flags
 - Initialization Order
 - Template Children
