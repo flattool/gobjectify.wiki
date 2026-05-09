@@ -25,9 +25,13 @@ class MyWdiget extends Gtk.Box {
 		this.insert_action_group(group)
 	}
 
-	#on_save(): void { print("saving!") }
+	#on_save(): void {
+		print("saving!")
+	}
 
-	#on_open(action: Gio.SimpleAction, path: GLib.Variant<"s">): void { print("opening:", path) }
+	#on_open(action: Gio.SimpleAction, path: GLib.Variant<"s">): void {
+		print("opening:", path)
+	}
 }
 ```
 Every action requires manual instantiation, connection, and the action group itself needs to be created and inserted manually as well.
@@ -40,10 +44,14 @@ class MyWidget extends from(Gtk.Box, {
 	open: SimpleAction({ parameter_type: new GLib.VariantType("s") }),
 }) {
 	@OnSimpleAction("save")
-	#on_save(): void { print("saving!") }
+	#on_save(): void {
+		print("saving!")
+	}
 
 	@OnSimpleAction("open")
-	#on_open(action: Gio.SimpleAction, path: GLib.Variant<"s">): void { print("opening", path) }
+	#on_open(action: Gio.SimpleAction, path: GLib.Variant<"s">): void {
+		print("opening", path)
+	}
 }
 ```
 GObjectify creates and inserts the action group, creates each action and adds them to the group, and through the use of `OnSimpleAction`, connects the action's `"activate"` signal to the method. Also, each action is available on the instance by name (example: `this.save` is the save SimpleAction).
