@@ -12,5 +12,4 @@ These pages assume that you have read the aforementioned README, and also are so
 - Simple Actions
 - Signals
 - Utilities and Decorators
-- Constructor Overrides
 - Migrating from plain GNOME JS
