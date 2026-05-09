@@ -8,7 +8,7 @@ These pages assume that you have read the aforementioned README, and also are so
 - [The `from` and `@GClass` Pattern](The-from-and-GClass-Pattern)
 - [Properties and Flags](Properties-and-Flags)
 - Initialization Order
-- Template Children
+- [Template Children](Template-Children)
 - Simple Actions
 - Signals
 - Utilities and Decorators
