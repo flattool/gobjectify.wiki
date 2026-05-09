@@ -23,7 +23,7 @@ export class MyCounter extends Gtk.Box {
 					0, 100, 0,
 				),
 			},
-		})
+		}, this)
 	}
 
 	declare count: number
