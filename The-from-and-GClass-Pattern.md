@@ -3,7 +3,7 @@
 Every GObjectify class is build using two pieces working together: the `from` function and the `GClass` decorator.
 
 ## Background - Subclassing in Plain GJS
-In plain GJS, creating a GObject subclass requires manually calling `GObject.registerClass` manually. Here is an example of a counter widget. It has a `count` numeric property, buttons that increment and decrement the count, and a label that displays the count.
+In plain GJS, creating a GObject subclass requires calling `GObject.registerClass` manually. Here is an example of a counter widget. It has a `count` numeric property, buttons that increment and decrement the count, and a label that displays the count.
 
 ```ts
 export class MyCounter extends Gtk.Box {
@@ -73,13 +73,14 @@ export class MyCounter extends from(Gtk.Box, {
 The GTypeName is gotten from the class name, properties and template children are all wired up, and the `#update_count_label` method will be ran on init, and for each time the count changes. The subclass knows what properties and children it has via the `from` function, and its all type-safe. No repetition means no chances to write something wrong and get frustrating runtime errors.
 
 ## Overriding the Constructor
-The constructor of a GObject subclass has a very specific signature that can be tricky to work with, especially if you want to use your subclass in UI templates. Due to this, GObjectify provides a handy type-only static field on subclasses made with `from()`.
+The constructor of a GObject subclass has a very specific signature that can be tricky to work with, especially if you want to use your subclass in UI templates. Due to this, GObjectify provides a handy type-only static field `$params` on subclasses made with `from()`.
 ```ts
 @GClass()
 export class MyBox extends from(Gtk.Box, {
 	title: Property.string(),
 	show_details: Property.bool(),
 }) {
+	// The $params type is used here to type the constructor arguments
 	constructor(params?: typeof MyBox.$params) {
 		super(params)
 		// Declared properties are known to be part of the params object, available in the constructor!
@@ -108,13 +109,14 @@ export MyBox extends from(Gtk.Box, {
 const Base = from(Gtk.Box, {
 	count: Property.double(),
 })
-
 @GClass()
 export MyBox extends Base {
 	// ...
 }
 ```
-Both are equivalent, but the inlined form is cleaner and what you'll see throughout the rest of these docs.
+Both are equivalent, but the inlined form is cleaner and what you'll see throughout the rest of these docs. There is rarely a time where accessing the abstract `from` base is helpful, as it purely contains metadata for GObject and the type system for subclassing.
+
+At runtime, the abstract `from` base is entirely removed from the inheritance chain, making `MyBox` directly extend `Gtk.Box`.
 
 ## Other `GClass` Options
 The `GClass` decorator accepts a multitude of extra options
