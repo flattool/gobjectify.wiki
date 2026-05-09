@@ -2,7 +2,7 @@
 
 Every GObjectify class is build using two pieces working together: the `from` function and the `GClass` decorator.
 
-### Background - Subclassing in Plain GJS
+## Background - Subclassing in Plain GJS
 In plain GJS, creating a GObject subclass requires manually calling `GObject.registerClass` manually. Here is an example of a counter widget. It has a `count` numeric property, buttons that increment and decrement the count, and a label that displays the count.
 
 ```ts
