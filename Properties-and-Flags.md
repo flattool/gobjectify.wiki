@@ -1,4 +1,3 @@
-## Properties and Property Flags
 GObject properties are the primary way to add state on a GObject subclass. They're more than just fields, as they can be interacted with in UI files, participate in GObject's binding system, and emit `notify` signals when changed.
 
 ## Background - Properties in Plain GJS
