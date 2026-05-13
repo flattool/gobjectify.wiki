@@ -1,4 +1,3 @@
-## Simple Actions
 `Gio.SimpleAction` is GObject's mechanism for exposing named, invokable operations on a widget or application. They are similar to signals, but feature different options and use cases. They integrate with GTK's action system, meaning they can be triggered from items and keyboard shortcuts without needing access to the source object.
 
 ## Background - Simple Actions in Plain GJS
