@@ -1,5 +1,3 @@
-## The `from` and `@GClass` Pattern
-
 Every GObjectify class is build using two pieces working together: the `from` function and the `GClass` decorator.
 
 ## Background - Subclassing in Plain GJS
