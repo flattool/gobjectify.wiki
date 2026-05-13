@@ -10,6 +10,6 @@ These pages assume that you have read the aforementioned README, and also are so
 - Initialization Order
 - [Template Children](Template-Children)
 - [Simple Actions](Simple-Actions)
-- Signals
+- [Signals](Signals)
 - Utilities and Decorators
 - Migrating from plain GNOME JS
