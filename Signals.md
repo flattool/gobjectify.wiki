@@ -1,4 +1,3 @@
-## Signals
 GObject signals allow for a GObject to broadcast that something happened, which may be reacted to outside of the GObject.
 
 ## Background - Signals in Plain GJS
