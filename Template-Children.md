@@ -1,4 +1,3 @@
-## Template Children
 Often in GJS applications, you want to use UI files or [Blueprint](https://gitlab.gnome.org/GNOME/blueprint-compiler) files to define a widget's structure declaratively. GObjectify streamlines the process of getting access to children widgets defined in these files.
 
 ## Background - Template Children in Plain GJS
