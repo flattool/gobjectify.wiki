@@ -11,5 +11,5 @@ These pages assume that you have read the aforementioned README, and also are so
 - [Template Children](Template-Children)
 - [Simple Actions](Simple-Actions)
 - [Signals](Signals)
-- Utilities and Decorators
+- [Utilities and Decorators](Utilities-and-Decorators)
 - Migrating from plain GNOME JS
