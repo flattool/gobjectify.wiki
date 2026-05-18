@@ -44,21 +44,21 @@ GObjectify automatically passes these declared properties to the register call, 
 ### String
 ```ts
 title: Property.string(),
-title: Property.string({ default: "Hello, World!" }),
+title: Property.string("readwrite", "Hello, World!"),
 ```
 Backed by `GObject.ParamSpec.string`, and defaults to `""`.
 
 ### Booleans
 ```ts
 enabled: Property.bool(),
-enabled: Property.bool({ default: true }),
+enabled: Property.bool("readwrite", true),
 ```
 Backed by `GObject.ParamSpec.boolean`, and defaults to `false`.
 
 ### Numbers
 GObjectify provides three numeric property types corresponding to underlying GTypes in C. GObjectify only exposes numeric types with ranges that fit safely within JS's number (no int64 for example).
 
-Function            | GObject Type | Range                       | Use For
+Function            | GObject Type | Default Range               | Use For
 ------------------- | ------------ | --------------------------- | --------------------------------------
 `Property.int32()`  | `gint`       | `MININT32` to `MAXINT32`    | Signed Integers
 `Property.uint32()` | `guint`      | `0` to `MAXUINT32`          | Unsigned Integers, Counts
@@ -66,28 +66,28 @@ Function            | GObject Type | Range                       | Use For
 
 ```ts
 Property.uint32()
-Property.uint32({ min: 0, max: 100, default: 5 })
+Property.uint32("readwrite", 5, { min: 0, max: 100 })
 
 Property.int32()
-Property.int32({ min: -100, max: 100, default: 0 })
+Property.int32("readwrite", 0, { min: -100, max: 100 })
 
 Property.double()
-Property.double({ min: 0.0, max: 1.0, default: 0.5 })
+Property.double("readwrite", 0.5, { min: 0.0, max: 1.0 })
 ```
-All three support `min`, `max`, and `default` config options. Values are automatically clamped to the range at runtime, something GJS doesn't do.\
+All three support `min` and `max` config options. Values are automatically clamped to the range at runtime, something GJS doesn't do.\
 The default value is `0` if `0` fits within your range, else it's the specified `min` value, and `min` and `max` default to the respective type's minimum and maximum values.
 
 ### GObject Instances
 ```ts
 content: Property.gobject(Gtk.Widget)
-content: Property.gobject(Gtk.Widget, { flags: "readonly" })
+content: Property.gobject(Gtk.Widget, "readonly")
 ```
 Backed by `GObject.ParamSpec.object`, and defaults to `null`, which *cannot* be changed. The value is *always* nullable.
 
 ### GObject Enums
 ```ts
 orientation: Property.genum(Gtk.Orientation, Gtk.Orientation.VERTICAL)
-orientation: Property.genum(Gtk.Orientation, Gtk.Orientation.VERTICAL, { flags: "const" })
+orientation: Property.genum(Gtk.Orientation, Gtk.Orientation.VERTICAL, "const")
 ```
 Backed by `GObject.ParamSpec.enum`. Unlike other properties, `genum` properties *require* a default value to be passed. This is because GObject's enums do not guarantee that `0` is a valid value.
 
@@ -99,11 +99,11 @@ data: Property.jsobject().as<string[]>()
 Backed by `GObject.ParamSpec.jsobject`, and defaults to `null` which *cannot* be changed. The value is *always* nullable.
 
 ## Flags
-Every property type accepts a `flags` option that controls its mutability. Under the hood these map to `GObject.ParamFlags`, but GObjectify gives them TypeScript-native names and behavior.
+Every property type accepts a `flag` option that controls its mutability. Under the hood these map to `GObject.ParamFlags`, but GObjectify gives them TypeScript-native names and behavior.
 
 ### `"readwrite"` (default)
 ```ts
-count: Property.string({ flags: "readwrite" }) // may also not specify a flag, defaulting to "readwrite"
+count: Property.string("readwrite") // may also not specify a flag, defaulting to "readwrite"
 ```
 GObject equivalent: `GObject.ParamFlags.READWRITE | GObject.ParamFlags.CONSTRUCT`
 
@@ -111,7 +111,7 @@ Readable and writeable at all times. The `CONSTRUCT` flag is included so that th
 
 ### `"readonly"`
 ```ts
-id: Property.string({ flags: "readonly" })
+id: Property.string("readonly")
 ```
 GObject equivalent: `GObject.ParamFlags.READWRITE | GObject.ParamFlags.CONSTRUCT`
 
@@ -121,27 +121,27 @@ GObjectify adds a setter that will error upon a value being set, to enforce the 
 
 ### `"const"`
 ```ts
-version: Property.string({ flags: "const", default: pkg.version })
+version: Property.string("const", pkg.version)
 ```
 GObject equivalent: `GObject.ParamFlags.READABLE`
 
 Truly `readonly` at the GObject level. The property is only allowed to be its default value, and can never change. Use this for fixed metadata that never changes.
 
-Since `Property.gobject` and `Property.jsobject` cannot have their defaults changed, this flag is useless for them, as they will always be `null`.
+Since `Property.gobject` and `Property.jsobject` cannot have their defaults changed, this flag is not allowed for them, as they will always be `null`.
 
 ### `"computed"`
 ```ts
-display_name: Property.string({ flags: "computed" })
+display_name: Property.string("computed")
 ```
 GObject equivalent: `GObject.ParamFlags.READWRITE`
 
-Unlike the other flags, `"computed"` is not only about mutability, but also allows for overriding the property through getters and setters, to allow for derived values. With any other flag, GObjectify manages the accessors for you, but with `"computed"`, you are *required* to provide a getter and setter on the class body.
+Unlike the other flags, `"computed"` is not only about mutability, but also allows for overriding the property through getters and setters, to allow for derived values. With any other flag, GObjectify manages the accessors for you, but with `"computed"`, you are *required* to provide a getter and setter on the class body. `genum` cannot be `"computed"`, and `"computed"` properties cannot have default values.
 
 Here is an example:
 ```ts
 @GClass()
 class MyWidget extends from(Gtk.Box, {
-	display_name: Property.string({ flags: "computed" }),
+	display_name: Property.string("computed"),
 }) {
 	#first_name = ""
 	#last_name = ""
@@ -155,17 +155,22 @@ class MyWidget extends from(Gtk.Box, {
 	}
 }
 ```
+Computed properties will be available after initialization finishes. But, because computed properties are *not* marked as `CONSTRUCT`, they cannot be passed to `super()`.
+
+Computed properties are *not allowed* to be set during subclass initialization time. This means that computed properties cannot be written to through UI files, as that triggers an "early write". An explicit check as added which throw a runtime error if a `"computed"`-flagged property is written to during this time.
+
+Before the subclass is fully ready, computed properties will return their default values for any reads that happen early. When the parent class initialization is fully complete, and control is handed to your constructor, only then will computed properties run their getters and setters without erroring.
+
+For more information, please see the [Initialization Order](Initialization-Order) page.
 
 Note that not providing accessors will result in a runtime error at class definition, as will providing accessors for non-`"computed"`-flagged properties.
-
-Because `"computed"` properties are only accessed when something reads or writes them (never during GObject's construction machinery) they do *not* have `ParamFlags.CONSTRUCT` and are *not* available in the constructor.
 
 ## Type Narrowing
 All property types support the `.as` suffix method, which utilizes generics to narrow the type. This is useful for things like strings and objects, which you might want to narrow to a specific set as opposed to all kinds.
 
 ```ts
 // Narrow a string property to a specific union of possible values
-status: Property.string({ default: "active" }).as<"active" | "inactive" | "pending">(),
+status: Property.string("readwrite", "active").as<"active" | "inactive" | "pending">(),
 
 // Narrow a gobject property to a specific kind of widget
 child: Property.gobject(Gtk.Widget).as<Gtk.Image | Gtk.Picture>(),
