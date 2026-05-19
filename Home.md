@@ -7,7 +7,7 @@ These pages assume that you have read the aforementioned README, and also are so
 ## Pages
 - [The `from` and `@GClass` Pattern](The-from-and-GClass-Pattern)
 - [Properties and Flags](Properties-and-Flags)
-- Initialization Order
+- [Initialization Order](Initialization-Order)
 - [Template Children](Template-Children)
 - [Simple Actions](Simple-Actions)
 - [Signals](Signals)
