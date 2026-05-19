@@ -107,7 +107,7 @@ count: Property.string("readwrite") // may also not specify a flag, defaulting t
 ```
 GObject equivalent: `GObject.ParamFlags.READWRITE | GObject.ParamFlags.CONSTRUCT`
 
-Readable and writeable at all times. The `CONSTRUCT` flag is included so that the property is available in the constructor (see the Initialization Order page for why this matters).
+Readable and writeable at all times. The `CONSTRUCT` flag is included so that the property is available in the constructor (see the [Initialization Order](Initialization-Order) page for why this matters).
 
 ### `"readonly"`
 ```ts
