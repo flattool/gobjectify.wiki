@@ -33,8 +33,8 @@ GObjectify handles all of this through the `Property` object's descriptor functi
 ```ts
 @GClass()
 class MyBox extends from({
-	title: Property.string(),
-	count: Property.uint32(),
+	title: Property.readwrite.string(),
+	count: Property.readwrite.uint32(),
 }) {}
 ```
 This is the same exact class, but as you can see, there is a lot less repetition, and everything is fully typed.\
@@ -43,15 +43,15 @@ GObjectify automatically passes these declared properties to the register call, 
 ## Property Types
 ### String
 ```ts
-title: Property.string(),
-title: Property.string("readwrite", "Hello, World!"),
+title: Property.readwrite.string(),
+title: Property.readwrite.string("Hello, World!"),
 ```
 Backed by `GObject.ParamSpec.string`, and defaults to `""`.
 
 ### Booleans
 ```ts
-enabled: Property.bool(),
-enabled: Property.bool("readwrite", true),
+enabled: Property.readwrite.bool(),
+enabled: Property.readwrite.bool(true),
 ```
 Backed by `GObject.ParamSpec.boolean`, and defaults to `false`.
 
@@ -60,88 +60,86 @@ GObjectify provides three numeric property types corresponding to underlying GTy
 
 Function            | GObject Type | Default Range               | Use For
 ------------------- | ------------ | --------------------------- | --------------------------------------
-`Property.int32()`  | `gint`       | `MININT32` to `MAXINT32`    | Signed Integers
-`Property.uint32()` | `guint`      | `0` to `MAXUINT32`          | Unsigned Integers, Counts
-`Property.double()` | `gdouble`    | `-MAX_VALUE` to `MAX_VALUE` | Floats, maps *directly* to JS `number`
+`.int32()`  | `gint`       | `MININT32` to `MAXINT32`    | Signed Integers
+`.uint32()` | `guint`      | `0` to `MAXUINT32`          | Unsigned Integers, Counts
+`.double()` | `gdouble`    | `-MAX_VALUE` to `MAX_VALUE` | Floats, maps *directly* to JS `number`
 
 ```ts
-Property.uint32()
-Property.uint32("readwrite", 5, { min: 0, max: 100 })
+Property.readwrite.uint32()
+Property.readwrite.uint32(5, { min: 0, max: 100 })
 
-Property.int32()
-Property.int32("readwrite", 0, { min: -100, max: 100 })
+Property.readwrite.int32()
+Property.readwrite.int32(0, { min: -100, max: 100 })
 
-Property.double()
-Property.double("readwrite", 0.5, { min: 0.0, max: 1.0 })
+Property.readwrite.double()
+Property.readwrite.double( 0.5, { min: 0.0, max: 1.0 })
 ```
 All three support `min` and `max` config options. Values are automatically clamped to the range at runtime, something GJS doesn't do.\
 The default value is `0` if `0` fits within your range, else it's the specified `min` value, and `min` and `max` default to the respective type's minimum and maximum values.
 
 ### GObject Instances
 ```ts
-content: Property.gobject(Gtk.Widget)
-content: Property.gobject(Gtk.Widget, "readonly")
+content: Property.readwrite.gobject(Gtk.Widget)
 ```
 Backed by `GObject.ParamSpec.object`, and defaults to `null`, which *cannot* be changed. The value is *always* nullable.
 
 ### GObject Enums
 ```ts
-orientation: Property.genum(Gtk.Orientation, Gtk.Orientation.VERTICAL)
-orientation: Property.genum(Gtk.Orientation, Gtk.Orientation.VERTICAL, "const")
+orientation: Property.readwrite.genum(Gtk.Orientation, Gtk.Orientation.VERTICAL)
 ```
 Backed by `GObject.ParamSpec.enum`. Unlike other properties, `genum` properties *require* a default value to be passed. This is because GObject's enums do not guarantee that `0` is a valid value.
 
 ### JavaScript Objects
 ```ts
-data: Property.jsobject()
-data: Property.jsobject().as<string[]>()
+data: Property.readwrite.jsobject()
+data: Property.readwrite.jsobject().as<string[]>()
 ```
 Backed by `GObject.ParamSpec.jsobject`, and defaults to `null` which *cannot* be changed. The value is *always* nullable.
 
-## Flags
-Every property type accepts a `flag` option that controls its mutability. Under the hood these map to `GObject.ParamFlags`, but GObjectify gives them TypeScript-native names and behavior.
+## Modifiers
+Every property requires a mutability modifier to be specified. Under the hood these map to `GObject.ParamFlags`, but GObjectify gives them TypeScript-native names and behavior.
 
-### `"readwrite"` (default)
+### `Property.readwrite`
 ```ts
-count: Property.string("readwrite") // may also not specify a flag, defaulting to "readwrite"
+count: Property.readwrite.string()
 ```
 GObject equivalent: `GObject.ParamFlags.READWRITE | GObject.ParamFlags.CONSTRUCT`
 
 Readable and writeable at all times. The `CONSTRUCT` flag is included so that the property is available in the constructor (see the [Initialization Order](Initialization-Order) page for why this matters).
 
-### `"readonly"`
+### `Property.readonly`
 ```ts
-id: Property.string("readonly")
+id: Property.readonly.string()
 ```
 GObject equivalent: `GObject.ParamFlags.READWRITE | GObject.ParamFlags.CONSTRUCT`
 
-Despite the identical ParamFlags, properties of this flag appear `readonly` in TypeScript. The property is enforced as `readonly` on the instance, but is allowed to be set through constructor arguments (including `super()`).
+Despite the identical ParamFlags, properties of this modifier appear `readonly` in TypeScript. The property is enforced as `readonly` on the instance, but is allowed to be set through constructor arguments (including `super()`).
 
 GObjectify adds a setter that will error upon a value being set, to enforce the `readonly`-ness of these properties.
 
-### `"const"`
+### `Property.const`
 ```ts
-version: Property.string("const", pkg.version)
+version: Property.const.string(pkg.version)
 ```
 GObject equivalent: `GObject.ParamFlags.READABLE`
 
 Truly `readonly` at the GObject level. The property is only allowed to be its default value, and can never change. Use this for fixed metadata that never changes.
 
-Since `Property.gobject` and `Property.jsobject` cannot have their defaults changed, this flag is not allowed for them, as they will always be `null`.
+Since `Property.gobject` and `Property.jsobject` cannot have their defaults changed, they are not allowed to be made via `const`. This is because they would always be `null` no matter what.
 
-### `"computed"`
+### `Property.computed`
 ```ts
-display_name: Property.string("computed")
+display_name: Property.computed.string()
 ```
 GObject equivalent: `GObject.ParamFlags.READWRITE`
 
-Unlike the other flags, `"computed"` is not only about mutability, but also allows for overriding the property through getters and setters, to allow for derived values. With any other flag, GObjectify manages the accessors for you, but with `"computed"`, you are *required* to provide a getter and setter on the class body. `genum` cannot be `"computed"`, and `"computed"` properties cannot have default values.
+Unlike the other modifiers, `computed` is not only about mutability, but also allows for overriding the property through getters and setters, to allow for derived values. With any other modifier, GObjectify manages the accessors for you, but with `computed`, you are *required* to provide a getter and setter on the class body. `genum` cannot be `computed`, and `computed` properties cannot have default values.
 
 Here is an example:
 ```ts
 @GClass()
 class MyWidget extends from(Gtk.Box, {
-	display_name: Property.string("computed"),
+	display_name: Property.computed.string(),
 }) {
 	#first_name = ""
 	#last_name = ""
@@ -157,27 +155,25 @@ class MyWidget extends from(Gtk.Box, {
 ```
 Computed properties will be available after initialization finishes. But, because computed properties are *not* marked as `CONSTRUCT`, they cannot be passed to `super()`.
 
-Computed properties are *not allowed* to be set during subclass initialization time. This means that computed properties cannot be written to through UI files, as that triggers an "early write". An explicit check as added which throw a runtime error if a `"computed"`-flagged property is written to during this time.
+Computed properties are *not allowed* to be set during subclass initialization time. This means that computed properties cannot be written to through UI files, as that triggers an "early write". An explicit check is added, which throws a runtime error if a computed property is written to during this time.
 
-Before the subclass is fully ready, computed properties will return their default values for any reads that happen early. When the parent class initialization is fully complete, and control is handed to your constructor, only then will computed properties run their getters and setters without erroring.
+Before the subclass is fully ready, computed properties will return their default values for any reads that happen early. When the parent class initialization is fully complete, and control is handed to your constructor, only then will computed properties be able to run their getters and setters without erroring.
 
 For more information, please see the [Initialization Order](Initialization-Order) page.
 
-Note that not providing accessors will result in a runtime error at class definition, as will providing accessors for non-`"computed"`-flagged properties.
+Note that not providing accessors will result in a runtime error at class definition, as will providing accessors for non-computed properties.
 
 ## Type Narrowing
 All property types support the `.as` suffix method, which utilizes generics to narrow the type. This is useful for things like strings and objects, which you might want to narrow to a specific set as opposed to all kinds.
 
 ```ts
 // Narrow a string property to a specific union of possible values
-status: Property.string("readwrite", "active").as<"active" | "inactive" | "pending">(),
+status: Property.readwrite.string("active").as<"active" | "inactive" | "pending">(),
 
 // Narrow a gobject property to a specific kind of widget
-child: Property.gobject(Gtk.Widget).as<Gtk.Image | Gtk.Picture>(),
+child: Property.readwrite.gobject(Gtk.Widget).as<Gtk.Image | Gtk.Picture>(),
 
 // Narrow a jsobject property to a specific object type
-data: Property.jsobject().as<string[]>()
+data: Property.readwrite.jsobject().as<string[]>()
 ```
 These narrowed types are enforced in the TypeScript type system, but are not enforced at runtime, so be mindful, especially when using UI files.
-
-Calling `as` requires a generic argument to be passed. Calling `as()` by itself results in an error by design, as it would have no effect.
