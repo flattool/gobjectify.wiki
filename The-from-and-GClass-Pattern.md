@@ -50,7 +50,7 @@ The following is the exact same widget subclass, but defined using GObjectify's 
 ```ts
 @GClass({ template: "resource:///org/example/ui/my_counter.ui" })
 export class MyCounter extends from(Gtk.Box, {
-	count: Property.double({ min: 0, max: 100 }),
+	count: Property.readwrite.double(0, { min: 0, max: 100 }),
 	_count_label: Child<Gtk.Label>(),
 	_increment_button: Child<Gtk.Button>(),
 	_decrement_button: Child<Gtk.Button>(),
@@ -75,8 +75,8 @@ The constructor of a GObject subclass has a very specific signature that can be 
 ```ts
 @GClass()
 export class MyBox extends from(Gtk.Box, {
-	title: Property.string(),
-	show_details: Property.bool(),
+	title: Property.readwrite.string(),
+	show_details: Property.readwrite.bool(),
 }) {
 	// The $params type is used here to type the constructor arguments
 	constructor(params?: typeof MyBox.$params) {
@@ -98,14 +98,14 @@ You can either inline the `from()` call to the extends clause of your subclass, 
 // Inlined, the most common pattern
 @GClass()
 export MyBox extends from(Gtk.Box, {
-	count: Property.double(),
+	count: Property.readwrite.double(),
 }) {
 	// ...
 }
 
 // Saved to a variable, only needed if you'd like to reference the base elsewhere
 const Base = from(Gtk.Box, {
-	count: Property.double(),
+	count: Property.readwrite.double(),
 })
 @GClass()
 export MyBox extends Base {
