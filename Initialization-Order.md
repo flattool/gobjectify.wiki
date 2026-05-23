@@ -1,5 +1,8 @@
 The initialization order of a subclass is what determines when different items will be available, when things will run, and when and where `undefined` may show up. GObjectify does everything in its power to avoid requiring the memorization of the init order, but it is useful to understand nonetheless.
 
+## Important Note about Default Values for Properties
+If your subclass is using a template UI file, always use the `default_value` argument of the property's function. If a default value is supplied in the UI file, it will be ignored and thrown out. This is due to how GtkBuilder works. However, it is perfectly fine to provide values in *other* UI files that *instantiate* your subclass, as these use the constructor parameter correctly.
+
 ## The GJS Construction Lifecycle
 When you write `new MyWidget({ title: "Hello" })`, a specific sequence of events happens before your instance is returned. Understanding this sequence is key to understanding why things are or aren't available at different points.
 
