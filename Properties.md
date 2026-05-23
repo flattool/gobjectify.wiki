@@ -40,6 +40,9 @@ class MyBox extends from({
 This is the same exact class, but as you can see, there is a lot less repetition, and everything is fully typed.\
 GObjectify automatically passes these declared properties to the register call, and adds getters and setters for numeric properties that clamp values to the min and max (GObjectify has the correct default min and max for each type).
 
+## Important Note about Defaults
+If your subclass is using a template UI file, always use the `default_value` argument of the property's function. If a default value is supplied in the UI file, it will be ignored and thrown out. This is due to how GtkBuilder works. However, it is perfectly fine to provide values in *other* UI files that *instantiate* your subclass, as these use the constructor parameter correctly.
+
 ## Property Types
 ### String
 ```ts
