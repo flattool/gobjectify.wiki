@@ -132,7 +132,7 @@ Setter accessor decorator that will emit the notify signal for computed property
 ```ts
 @GClass()
 class MyBox extends from(Gtk.Box, {
-	item_id: Property.string(),
+	item_id: Property.computed.string(),
 }) {
 	#item_id = ""
 	override get item_id(): string {
@@ -159,7 +159,7 @@ The method will be called asynchronously on idle after class instantiation, and 
 ```ts
 @GClass()
 class MyBox extends from(Gtk.Box, {
-	title: Property.string(),
+	title: Property.readwrite.string(),
 }) {
 	@WatchProp("title")
 	#on_title_changed(): void {
