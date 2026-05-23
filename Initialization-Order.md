@@ -43,7 +43,7 @@ One complication is that any UI callbacks may fire during the `super()` portion 
 ```ts
 @GClass({ template: "resource:///path/to/ui_file.ui" })
 export class MyBox extends from(Gtk.Box, {
-	count: Property.uint32(),
+	count: Property.readwrite.uint32(),
 }) {
 	readonly prefix = "Count:"
 
