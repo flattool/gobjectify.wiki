@@ -8,7 +8,7 @@ If you're migrating from plain `GObject.registerClass`, each feature page includ
 
 ## Pages
 - [The `from` and `@GClass` Pattern](The-from-and-GClass-Pattern)
-- [Properties and Flags](Properties-and-Flags)
+- [Properties](Properties)
 - [Template Children](Template-Children)
 - [Simple Actions](Simple-Actions)
 - [Signals](Signals)
