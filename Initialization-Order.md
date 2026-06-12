@@ -20,13 +20,13 @@ After `_init` completes, template children are bound. `_init` runs *inside* the 
 
 If you've overridden the `vfunc_constructed` method on your subclass, it is then run here. Like with `_init`, `vfunc_constructed` *also* runs *inside* the parent class's construction. This means that `vfunc_constructed` ***does not have access*** to any fields on your subclass, they will all be `undefined` if accessed in `vfunc_constructed`.
 
-`vfunc_constructed` *does* have access to most properties. `"const"`, `"readonly"`, and `"readwrite"` properties are visible, and their values are either their default value, or a value supplied via `super()`/`new`. `"computed"` properties are *not* fully available, and shouldn't be accessed at this point.
+`vfunc_constructed` *does* have access to most properties. `const`, `readonly`, and `readwrite` properties are visible, and their values are either their default value, or a value supplied via `super()`/`new`. `computed` properties are *not* fully available, and shouldn't be accessed at this point.
 
 4. JS field initializers run
 
 After the parent class is done initializing (after `super()` returns if you've overridden the constructor), the JS engine runs all the class field initializers. These are things like `count = 10`, `user = new User()`, `#keyfile = new GLib.Keyfile()`. This is the reason why `vfunc_constructed`, and any other hooks that occur in `super` cannot see your class's fields: they haven't been initialized yet.
 
-This is why `"computed"` properties are not flagged as `CONSTRUCT` and don't run their getters/setters before `super()` finishes. If they were and were able to, GObject would call your getter and setter during `super()`, before your backing fields exist at all.
+This is why `computed` properties are not flagged as `CONSTRUCT` and don't run their getters/setters before `super()` finishes. If they were and were able to, GObject would call your getter and setter during `super()`, before your backing fields exist at all.
 
 5. The rest of your constructor body runs
 
