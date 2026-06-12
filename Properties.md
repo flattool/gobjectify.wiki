@@ -75,7 +75,7 @@ Property.readwrite.int32()
 Property.readwrite.int32(0, { min: -100, max: 100 })
 
 Property.readwrite.double()
-Property.readwrite.double( 0.5, { min: 0.0, max: 1.0 })
+Property.readwrite.double(0.5, { min: 0.0, max: 1.0 })
 ```
 All three support `min` and `max` config options. Values are automatically clamped to the range at runtime, something GJS doesn't do.\
 The default value is `0` if `0` fits within your range, else it's the specified `min` value, and `min` and `max` default to the respective type's minimum and maximum values.
@@ -152,7 +152,7 @@ class MyWidget extends from(Gtk.Box, {
 	}
 	@Notify // emit the "notify::display-name" signal when the setter is called
 	override set display_name(v: string) {
-		const [this.#first_name, this.#last_name] = v.split(" ")
+		[this.#first_name, this.#last_name] = v.split(" ")
 	}
 }
 ```
