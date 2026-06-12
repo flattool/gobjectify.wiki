@@ -31,4 +31,4 @@ class MyBox extends from(Gtk.Box, {
 
 The subclass now knows about the `_title_label` and `_submit_button` fields, as well as their types. They are also typed to be read-only, so you can't accidentally override them with a different value. Template children are available in the constructor *after* the `super()` call. Additionally, you'll see a type-error if you do not name your template children with leading underscores.
 
-Not that unfortunately, due to TypeScript limitations, GObjectify cannot mark template children as private, so they will be available to use outside of the class.
+Note that unfortunately, due to TypeScript limitations, GObjectify cannot mark template children as private, so they will be available to use outside of the class.
