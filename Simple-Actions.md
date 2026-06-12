@@ -15,10 +15,10 @@ class MyWdiget extends Gtk.Box {
 		super(params)
 		const group = new Gio.SimpleActionGroup()
 
-		this.#save_action.connect("activate", () => this.#on_save())
+		this.#save_action.connect("activate", this.#on_save.bind(this))
 		group.add_action(this.#save_action)
 
-		this.#open_action.connect("activate", () => this.#on_open())
+		this.#open_action.connect("activate", this.#on_open.bind(this))
 		group.add_action(this.#open_action)
 
 		this.insert_action_group(group)
