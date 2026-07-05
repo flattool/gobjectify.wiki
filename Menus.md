@@ -87,12 +87,29 @@ Every item, however it's created, accepts:
 ### Sections and Submenus
 `Menu.section` and `Menu.submenu` group items together in a `Gio.MenuItem` wrapper, which will then become part of a section or submenu nested on another menu. The items may either be provided one-by-one, or an array of menu items, such as what `item_group` and `items_for` return.
 ```ts
-Menu.build(
-	Menu.section("Edit",
-		Menu.item(MainWindow, "save", "Save"),
-		Menu.item(MainWindow, "discard_changes", "Discard Changes"),
+Menu.section("Edit",
+	Menu.item(MainWindow, "save", "Save"),
+	Menu.item(MainWindow, "discard_changes", "Discard Changes"),
+)
+
+Menu.submenu("Theme",
+	Menu.item_group(MainWindow, "set_theme",
+		{ label: "Light", target: "light" },
+		{ label: "Dark", target: "dark" },
 	),
-	Menu.submenu("Theme",
+)
+```
+Both accept any mix of individual Gio.MenuItems and arrays of them, so the output of item_group and items_for can be passed straight through.
+
+### `Menu.build` - Assembling a Menu
+The build function assembles a top-level `Gio.Menu` out of items, sections, and subments. It accepts a mix of individual items, and a arrays of items.
+```ts
+const menu = Menu.build(
+	Menu.item(MainWindow, "quit", "Quit"),
+	Menu.submenu("Edit",
+		Menu.item(MainWindow, "save", "Save"),
+	),
+	Menu.section("Theme",
 		Menu.item_group(MainWindow, "set_theme",
 			{ label: "Light", target: "light" },
 			{ label: "Dark", target: "dark" },
@@ -100,4 +117,4 @@ Menu.build(
 	),
 )
 ```
-Both accept any mix of individual Gio.MenuItems and arrays of them, so the output of item_group and items_for can be passed straight through.
+The result is a plain `Gio.Menu`, usable anywhere a `Gio.MenuModel` is expected, such as a GtkPopover's menu model, a GtkApplications's menubar, or a GtkMenuButton's menu.
