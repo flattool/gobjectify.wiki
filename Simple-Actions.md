@@ -71,7 +71,7 @@ Example:
 class MyWidget extends from(Gtk.Box, {
 	dark_mode: Property.readwrite.bool(),
 	dark_mode_act: SimpleAction.property("dark_mode", (v) => GLib.Variant.new_boolean(v)),
-}) {}
+}) { ... }
 ```
 The `transformer` function (second parameter to `property`) converts an incoming JS value into the `GLib.Variant` needed to update the underlying property. Property actions cannot be connected with `@OnSimpleAction`, since the changes are done to the underlying property. The `@WatchProp` decorator can be used insidead for this behavior.
 
@@ -143,7 +143,7 @@ class MyBox extends from(Gtk.Box, {
 	save: SimpleAction.void(),
 	sort_order: Property.readwrite.string("name").as<SortOrder>(),
 	sort_order_act: SimpleAction.property("sort_order", (s: SortOrder) => GLib.Variant.new_string(s)),
-}) {}
+}) { ... }
 
 // No need to have a reference to a MainWindow object to activate its actions in a type-safe manner
 const w = new SomeWidgetClass()
