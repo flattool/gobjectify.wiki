@@ -119,6 +119,19 @@ GObjectify automatically determines where to register actions based on the class
 - `Gtk.ApplicationWindow` -> actions are added directly to the window instance
 - `Gtk.Application` -> actions are added directly to the application instance, and accelerators are registered
 
+## Detailed Action Names & Prefixes
+Every action is ultimately addressed by a detailed action name, which is a prefix + name to refer to the action. GTK expects these string-based IDs `Gio.MenuItem.set_detailed_action` and `widget.activate_action`. GObjectify chooses the prefix automatically based on what the class extends:
+
+Extends                               | Prefix               | Example
+------------------------------------- | -------------------- | --------------------------------------------------
+`Gtk.ApplicationWindow`               | `win`                | `save: SimpleAction...` -> `"win.save"`
+`Gio.Application` & `Gtk.Application` | `app`                | `quit: SimpleAction...` -> `"app.quit"`
+Any other subclass                    | The class's own name | `refresh: SimpleAction...` -> `"MyWidget.refresh"`
+
+For plain widgets, this isn't an arbitrary choice. GObjectify uses the class name as the name of the `Gio.SimpleActionGroup` it inserts onto the instance, so the group and the prefix always agree.
+
+You will rarely need to type a detailed action name yourself, as the action's own `.activate()` method, `@OnSimpleAction`, `Menu.item`/`Menu.item_group`/`Menu.items_for`, and `$actions.\<name>.activate()` (below) all resolve it internally. Base-GTK/GIO methods will still ask for this detailed name, so it's useful to know.
+
 ## Static Action Descriptors
 Every `GClass` decorated + `from` class also exposes a static `$actions` object, giving access to each action's fully-qualified `detailed_name` (for example `"win.save"`) without needing an instance at all. This exists to properly type the static `activate` methods, ensuring type-safety on actions without needing a reference to an instance of the class with the actions.
 
