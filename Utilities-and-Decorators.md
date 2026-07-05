@@ -207,14 +207,14 @@ class MyButton extends from(Gtk.Button, {
 function OnSimpleAction(action_name: string): MethodDecorator
 ```
 
-Method decorator that will connect its method to the `"activate"` signal of the specified action. The action name must be a field on the class that is a `Gio.SimpleAction`.
+Method decorator that will connect its method to the activate or state-change event of the specified action. The action name must be a field on the class that is a GObjectify `SimpleAction` specifically. It does not accept GObjectify `property`-kind `SimpleAction`s.
 
 See the [Simple Actions](Simple-Actions) page for more information.
 
 ```ts
 @GClass()
 class MyBox extends from(Gtk.Box, {
-	refresh: SimpleAction(),
+	refresh: SimpleAction.void(),
 }) {
 	@OnSimpleAction("refresh")
 	#on_refresh(): void {
