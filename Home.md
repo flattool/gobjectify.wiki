@@ -11,6 +11,7 @@ If you're migrating from plain `GObject.registerClass`, each feature page includ
 - [Properties](Properties)
 - [Template Children](Template-Children)
 - [Simple Actions](Simple-Actions)
+- [Menus](Menus)
 - [Signals](Signals)
 - [Initialization Order](Initialization-Order)
 - [Utilities and Decorators](Utilities-and-Decorators)
