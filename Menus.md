@@ -31,6 +31,14 @@ Every item requires repeated, un-typed calls, and there's nothing stopping a typ
 
 ## The GObjectify Way
 ```ts
+// With this class and its SimpleActions...
+@GClass()
+class MainWindow extends from(Gtk.ApplicationWindow, {
+	save: SimpleAction.void(),
+	sort_order: SimpleAction.state.string("name").as<"name" | "date-created">(),
+})
+
+// We build this menu
 const menu = Menu.build(
 	Menu.item(MainWindow, "save", "Save"),
 	Menu.section(null,
