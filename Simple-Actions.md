@@ -58,8 +58,8 @@ GObjectify creates and inserts the action group, creates each action and adds th
 ## Action Kinds
 Every action created through `SimpleAction` falls into one of four kinds:
 - void: `SimpleAction.void(config?)` no parameters and no stored state.
-- param: `SimpleAction.param.\<type>(config?)` takes on parameter of the specified type when activated, but does not store the value.
-- state: `SimpleAction.state.\<type>(cofnig?)` takes a parameter of the specified type when activated, and does store the value, which can be read and written through with the `.state` property on the action.
+- param: `SimpleAction.param.<type>(config?)` takes on parameter of the specified type when activated, but does not store the value.
+- state: `SimpleAction.state.<type>(cofnig?)` takes a parameter of the specified type when activated, and does store the value, which can be read and written through with the `.state` property on the action.
 - property: `SimpleAction.property(field, transformer, config?)`. This is a `Gio.PropertyAction`, a type of action which bases off of a GObject instance's property of the given `field` name. The field used must be a readwrite property of type boolean, string, or number. See the Property Actions section below for more info.
 
 ## Property Actions
@@ -107,8 +107,8 @@ On subclasses of GioApplication and GtkApplicationWindow, Simple Actions may opt
 ```ts
 @GClass()
 export class MyApp extends from(Gtk.Application, {
-	save: SimpleAction({ accels: ["<Control>s"] }),
-	open: SimpleAction({ accels: ["<Control>o"] }),
+	save: SimpleAction.void({ accels: ["<Control>s"] }),
+	open: SimpleAction.void({ accels: ["<Control>o"] }),
 }) { ... }
 ```
 The `save` and `open` actions can be globally activated by pressing the corresponding keyboard shortcut. The string format for the `accels` array follows the `gtk_accelerator_parse` format used in `gtk_application_set_accels_for_action`. Attempting to use `accels` on any other kind of subclass throws an error as soon as the class is decorated.
@@ -130,10 +130,10 @@ Any other subclass                    | The class's own name | `refresh: SimpleA
 
 For plain widgets, this isn't an arbitrary choice. GObjectify uses the class name as the name of the `Gio.SimpleActionGroup` it inserts onto the instance, so the group and the prefix always agree.
 
-You will rarely need to type a detailed action name yourself, as the action's own `.activate()` method, `@OnSimpleAction`, `Menu.item`/`Menu.item_group`/`Menu.items_for`, and `$actions.\<name>.activate()` (below) all resolve it internally. Base-GTK/GIO methods will still ask for this detailed name, so it's useful to know.
+You will rarely need to type a detailed action name yourself, as the action's own `.activate()` method, `@OnSimpleAction`, `Menu.item`/`Menu.item_group`/`Menu.items_for`, and `$actions.<name>.activate()` (below) all resolve it internally. Base-GTK/GIO methods will still ask for this detailed name, so it's useful to know.
 
 ## Static Action Descriptors
-Every `GClass` decorated + `from` class also exposes a static `$actions` object, giving access to each action's fully-qualified `detailed_name` (for example `"win.save"`) without needing an instance at all. This exists to properly type the static `activate` methods, ensuring type-safety on actions without needing a reference to an instance of the class with the actions.
+Every class that extends `from` also exposes a static `$actions` object, giving access to each action's fully-qualified `detailed_name`, an activate method, and the underly `GLibVariant` format string, all without needing an instance at all. The static descriptor holds the static activate method, the detailed action.
 
 ```ts
 type SortOrder = "name" | "date-created"
@@ -145,7 +145,7 @@ class MyBox extends from(Gtk.Box, {
 	sort_order_act: SimpleAction.property("sort_order", (s: SortOrder) => GLib.Variant.new_string(s)),
 }) { ... }
 
-// No need to have a reference to a MainWindow object to activate its actions in a type-safe manner
+// No need to have a reference to a MyBox object to activate its actions in a type-safe manner
 const w = new SomeWidgetClass()
 MyBox.$actions.save.activate(w)
 MyBox.$actions.sort_order_act.activate(w, "date-created")

@@ -1,4 +1,4 @@
-`Gio.Menu` is GTK's declarative model for menus, popovers, and menu bars. Menu items are usually tied to actions by name, so they can activate a `Gio.SimpleAction` or `Gio.PropertyAction` without needing a reference to the widget that owns it. GObjectify's `Menu` helper builds these menus directly from a `GClass`-decorated + `from` class's actions, without needing an instance.
+`Gio.Menu` is GTK's declarative model for menus, popovers, and menu bars. Menu items are usually tied to actions by name, so they can activate a `Gio.SimpleAction` or `Gio.PropertyAction` without needing a reference to the widget that owns it. GObjectify's `Menu` helper builds these menus directly from the actions of a class extending `from`, without needing an instance.
 
 ## Background - Menus in Plain GJS
 In plain GJS, building a menu usually means manually constructing `Gio.MenuItem`s and setting their detailed action names and targets by hand, all without any type safety over the backing action's param or state types.
@@ -87,10 +87,11 @@ Menu.items_for(MainWindow, {
 Each key is an action name on the class, and each value is whatever `Menu.item` (or, for `state`/`prop` actions, `Menu.item_group`) would accept for that action. Passing an array always builds a group, passing a single config or string always builds one item.
 
 ### Item Options
-Every item, however it's created, accepts:
+Menu items have the following options, which allow for further customization.
 - `label`: the item's display text, or `null` for no label
 - `icon`: either an icon name string, or a `Gio.Icon`
-- `hidde_when`: hide the item from the menu under certain conditions (`"action-disabled"`, `"action-missing"`, `"macos-menubar"`)
+- `hidden_when`: hide the item from the menu under certain conditions (`"action-disabled"`, `"action-missing"`, `"macos-menubar"`)
+- `target`: type-matched value to provide when activating the action (only for `param`, `state`, and `property` actions)
 
 ### Sections and Submenus
 `Menu.section` and `Menu.submenu` group items together in a `Gio.MenuItem` wrapper, which will then become part of a section or submenu nested on another menu. The items may either be provided one-by-one, or an array of menu items, such as what `item_group` and `items_for` return.
