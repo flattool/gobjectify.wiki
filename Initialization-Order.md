@@ -12,7 +12,7 @@ GObject allocates memory for the instance and sets up the GType system's interna
 
 2. `_init` runs
 
-GJS's internal `_init` function runs. This is *NOT* your constructor. `_init` is a GJS hook that runs as part of GObject's construction machinery, and GObjectify hooks into `_init` to apply any `SimpleActions`.
+GJS's internal `_init` function runs. This is *NOT* your constructor. `_init` is a GJS hook that runs as part of GObject's construction machinery, and GObjectify hooks into `_init` to apply any `SimplerActions`.
 
 After `_init` completes, template children are bound. `_init` runs *inside* the parent class's construction (`super()`, if you've overridden the constructor).
 

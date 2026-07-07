@@ -31,11 +31,11 @@ Every item requires repeated, un-typed calls, and there's nothing stopping a typ
 
 ## The GObjectify Way
 ```ts
-// With this class and its SimpleActions...
+// With this class and its SimplerActions...
 @GClass()
 class MainWindow extends from(Gtk.ApplicationWindow, {
-	save: SimpleAction.void(),
-	sort_order: SimpleAction.state.string("name").as<"name" | "date-created">(),
+	save: SimplerAction.void(),
+	sort_order: SimplerAction.state.string("name").as<"name" | "date-created">(),
 })
 
 // We build this menu

@@ -10,7 +10,7 @@ If you're migrating from plain `GObject.registerClass`, each feature page includ
 - [The `from` and `@GClass` Pattern](The-from-and-GClass-Pattern)
 - [Properties](Properties)
 - [Template Children](Template-Children)
-- [Simple Actions](Simple-Actions)
+- [Simpler Actions](Simpler-Actions)
 - [Menus](Menus)
 - [Signals](Signals)
 - [Initialization Order](Initialization-Order)

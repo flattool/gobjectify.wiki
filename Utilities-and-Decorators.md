@@ -202,21 +202,21 @@ class MyButton extends from(Gtk.Button, {
 }
 ```
 
-## `@OnSimpleAction`
+## `@OnSimplerAction`
 ```ts
-function OnSimpleAction(action_name: string): MethodDecorator
+function OnSimplerAction(action_name: string): MethodDecorator
 ```
 
-Method decorator that will connect its method to the activate or state-change event of the specified action. The action name must be a field on the class that is a GObjectify `SimpleAction` specifically. It does not accept GObjectify `property`-kind `SimpleAction`s.
+Method decorator that will connect its method to the activate or state-change event of the specified action. The action name must be a field on the class that is a GObjectify `SimplerAction` specifically. It does not accept GObjectify `property`-kind `SimplerAction`s.
 
-See the [Simple Actions](Simple-Actions) page for more information.
+See the [Simpler Actions](Simpler-Actions) page for more information.
 
 ```ts
 @GClass()
 class MyBox extends from(Gtk.Box, {
-	refresh: SimpleAction.void(),
+	refresh: SimplerAction.void(),
 }) {
-	@OnSimpleAction("refresh")
+	@OnSimplerAction("refresh")
 	#on_refresh(): void {
 		print("reloading data!")
 	}
