@@ -36,7 +36,7 @@ Every item requires repeated, un-typed calls, and there's nothing stopping a typ
 class MainWindow extends from(Gtk.ApplicationWindow, {
 	save: SimplerAction.void(),
 	sort_order: SimplerAction.state.string("name").as<"name" | "date-created">(),
-})
+}) {}
 
 // We build this menu
 const menu = Menu.build(
